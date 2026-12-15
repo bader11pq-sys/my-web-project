@@ -345,6 +345,18 @@ svg{display:block;flex:none}
   .modal{padding:18px 20px 16px;border-radius:15px}
 }
 
+/* ===== V2: combo pill, ultimate button, low-HP vignette ===== */
+.combo-pill{position:relative}
+.combo-pill .flame{color:#ff9a3d;width:14px;height:14px;vertical-align:-2px}
+.combo-pill.hot strong{color:#ffd166}
+.combo-bar{display:block;height:3px;margin-top:3px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
+.combo-bar b{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff7a3d,#ffd166);border-radius:2px}
+.act-btn[data-act=ult] .act-ico{color:#ffb03a}
+.act-btn.act-ult.ready{border-color:#ffb03a;box-shadow:0 0 0 1px rgba(255,176,58,.5),0 0 22px rgba(255,176,58,.45),inset 0 1px 0 rgba(255,255,255,.12);animation:ultPulse 1.1s ease-in-out infinite}
+.act-btn.act-ult.ready .act-badge{background:linear-gradient(180deg,#ffd98a,#ff9a2e);color:#2a1502}
+@keyframes ultPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+#lowHp{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(255,32,42,.5) 100%)}
+
 /* ================= MAIN MENU ================= */
 .menu-overlay{background:radial-gradient(ellipse at 50% 42%,rgba(3,16,31,.46) 0%,rgba(2,11,22,.78) 55%,rgba(1,7,15,.94) 100%);-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px);padding:calc(14px + var(--safe-t)) 16px calc(26px + var(--safe-b));align-items:center}
 .menu-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,9,18,.55) 0%,transparent 26%,transparent 72%,rgba(2,9,18,.72) 100%),repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 4px)}
@@ -740,6 +752,8 @@ svg{display:block;flex:none}
   <symbol id="i-retry" viewBox="0 0 48 48"><path d="M40 24a16 16 0 11-5-11.7M40 6v10H30" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-flag" viewBox="0 0 48 48"><path d="M10 4h4v40h-4z" fill="currentColor"/><path d="M14 7h26l-6 8 6 8H14z" fill="currentColor"/></symbol>
   <symbol id="i-bolt" viewBox="0 0 48 48"><path d="M27 2L8 27h12l-3 19 21-27H25z" fill="currentColor"/></symbol>
+  <symbol id="i-boat" viewBox="0 0 48 48"><path d="M44 24L30 10v7h-9V8H12v9H4l8 9v11h8V27h6v10h9V26h9z" fill="currentColor" transform="rotate(90 24 24)"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 48 48"><path d="M24 3s1 9-4 14c-2.6 2.6-5 5.4-5 10a9 9 0 0018 0c0-3-1.6-5.4-3-7 .4 4-1 6-3 6.6C28.6 21 28 12 24 3zM24 45a13 13 0 01-13-13c0-5 2.4-8.6 5-12 1.2 2.2 2.6 3.4 4.4 4C20.8 18 22 9.4 27 4c.3 6.8 2 10.4 4.3 13.3C34 20.8 37 24.6 37 32a13 13 0 01-13 13z" fill="currentColor"/></symbol>
   <symbol id="i-skull" viewBox="0 0 48 48"><path d="M24 4C13 4 6 12 6 22c0 6 3 10 7 13v7h6v-5h3v5h4v-5h3v5h6v-7c4-3 7-7 7-13 0-10-7-18-18-18z" fill="currentColor"/><circle cx="17" cy="23" r="4.5" fill="#07182c"/><circle cx="31" cy="23" r="4.5" fill="#07182c"/><path d="M24 27l-3 5h6z" fill="#07182c"/></symbol>
 </svg>
 
@@ -759,6 +773,7 @@ svg{display:block;flex:none}
       <div class="tb-item tb-stat"><small>النقاط</small><strong id="hudScore">0</strong></div>
       <div class="tb-item tb-stat tb-coins"><small>الغنائم</small><strong><svg class="ic-inline"><use href="#i-coin"/></svg><span id="hudCoins">0</span></strong></div>
       <div class="tb-item tb-stat tb-enemies"><small>أهداف متبقية</small><strong id="hudEnemies">0</strong></div>
+      <div class="tb-item tb-stat combo-pill hidden" id="hudCombo"><small>سلسلة قتل</small><strong><svg class="ic-inline flame"><use href="#i-flame"/></svg><span id="comboTxt">0</span></strong><i class="combo-bar"><b id="comboFill"></b></i></div>
     </div>
 
     <div class="radar-box" id="radarBox">
@@ -828,7 +843,12 @@ svg{display:block;flex:none}
         <button class="act-btn act-sonar" id="btnSonar" data-act="sonar" aria-label="سونار">
           <span class="act-ico"><svg><use href="#i-sonar"/></svg></span>
           <span class="act-lbl">سونار</span>
-          <b class="act-timer" id="sonarTimer"></b><i class="act-cd" id="cdSonar"></i><kbd>S</kbd>
+          <b class="act-timer" id="sonarTimer"></b><i class="act-cd" id="cdSonar"></i><kbd>E</kbd>
+        </button>
+        <button class="act-btn act-ult" id="btnUlt" data-act="ult" aria-label="القصف الشامل">
+          <span class="act-ico"><svg><use href="#i-bolt"/></svg></span>
+          <span class="act-lbl">قصف شامل</span>
+          <b class="act-badge" id="cntUlt">25%</b><i class="act-cd" id="cdUlt"></i><kbd>X</kbd>
         </button>
         <button class="act-btn act-switch" id="btnSwitch" data-act="switch" aria-label="تبديل السفينة">
           <span class="act-ico"><svg><use href="#i-switch"/></svg></span>
@@ -839,6 +859,7 @@ svg{display:block;flex:none}
     </div>
 
     <div id="dmgFlash" class="dmg-flash"></div>
+    <div id="lowHp"></div>
     <div id="edgeHint" class="edge-hint hidden"><svg><use href="#i-target"/></svg><span>الهدف خارج الشاشة</span></div>
   </div>
 
@@ -874,7 +895,7 @@ svg{display:block;flex:none}
         <button id="btnSoundMenu" class="round-toggle" aria-label="تشغيل أو إيقاف الصوت"><svg><use href="#i-sound"/></svg><span>الصوت مفعّل</span></button>
       </div>
     </div>
-    <div class="menu-version">الإصدار 1.0 · يعمل دون إنترنت · مصمم للهاتف والحاسوب</div>
+    <div class="menu-version">الإصدار 2.0 · يعمل دون إنترنت · مصمم للهاتف والحاسوب</div>
   </div>
 
   <!-- ============ LEVEL BRIEFING ============ -->
@@ -1001,7 +1022,7 @@ svg{display:block;flex:none}
             <li><b>المس العدو:</b> اضغط على أي سفينة معادية لتثبيت الهدف وإطلاق النار. استمر بالضغط لإطلاق النار تلقائياً.</li>
             <li><b>المس الماء:</b> اضغط على نقطة في البحر لإطلاق النار عليها.</li>
             <li><b>زر التبديل</b> أو بطاقات الأسطول: انتقل فوراً بين سفنك الأربع. السفن الأخرى تتبعك وتدعمك بالنيران.</li>
-            <li><b>لوحة المفاتيح (اختياري):</b> WASD للحركة، المسافة للنيران، R/F/C للأسلحة، E للسونار، Q للتبديل.</li>
+            <li><b>لوحة المفاتيح (اختياري):</b> WASD للحركة، المسافة للنيران، R/F/C للأسلحة، E للسونار، X للقصف الشامل، Q للتبديل.</li>
           </ul>
         </div>
         <div class="help-sec">
@@ -1018,6 +1039,9 @@ svg{display:block;flex:none}
           <ul>
             <li><b>السونار:</b> اضغطه لكشف جميع الغواصات المعادية لمدة 5 ثوانٍ. له فترة انتظار قصيرة.</li>
             <li><b>قنابل الأعماق:</b> السلاح الأكثر فتكاً بالغواصات. أثناء عمل السونار تستهدف تلقائياً أقرب غواصة مكشوفة.</li>
+            <li><b>القصف الشامل (البرق):</b> قدرة خارقة تشحن بالقتل والوقت — عند اكتمالها تطلق وابلاً صاروخياً على جميع الأهداف القريبة دفعة واحدة.</li>
+            <li><b>القارب الانتحاري:</b> قارب سريع صغير يفجّر نفسه عند الاقتراب منك. أغرقه من بعيد، وإلا راوغه حتى ينفجر في الماء.</li>
+            <li><b>سلسلة القتل:</b> اقتل أهدافاً متتالية بسرعة لرفع مضاعف النقاط حتى ×3، وراقب السفن الذهبية «النخبة» فغنيمتها مضاعفة.</li>
             <li><b>الطوربيد:</b> رشقة طوربيدات سريعة تحت الماء، مثالية ضد السفن السطحية القريبة.</li>
             <li><b>الصاروخ:</b> صواريخ موجّهة تتبع الهدف. على الحاملة يتحول إلى غارة طائرات.</li>
             <li><b>الغواصة المخفية</b> لا يمكن إصابتها إلا بقنابل الأعماق حتى يكشفها السونار. راقب فقاعات الطوربيدات وتحرّك جانباً!</li>
@@ -1109,7 +1133,7 @@ function updateViewMetrics() {
   view.phone = w <= 720 || h <= 540;
   view.compact = h <= 540 && w > h;
   view.landscapePhone = h <= 540 && w > h;
-  view.dpr = Math.min(window.devicePixelRatio || 1, w <= 720 ? 1.8 : 2);
+  view.dpr = Math.min(window.devicePixelRatio || 1, w <= 720 ? 1.6 : 1.5);
   let z;
   if (w <= 720 && view.portrait) z = clamp(w / 590, 0.58, 0.72);
   else if (view.landscapePhone) z = clamp(h / 650, 0.54, 0.68);
@@ -1240,6 +1264,8 @@ const Sound = {
       case 'defeat': [392, 330, 262, 196, 131].forEach((f, i) => { this.tone({ freq: f, end: f * 0.92, type: 'sawtooth', dur: 0.55, vol: 0.12 * V, delay: i * 0.22, lp: 850 }); this.tone({ freq: f / 2, type: 'sine', dur: 0.6, vol: 0.16 * V, delay: i * 0.22 }); }); break;
       case 'boss': this.tone({ freq: 70, end: 42, type: 'sawtooth', dur: 1.1, vol: 0.22 * V, lp: 320, attack: 0.1 }); this.noise({ type: 'lowpass', freq: 420, end: 90, dur: 1.2, vol: 0.2 * V, attack: 0.15 }); break;
       case 'sonarEnd': this.tone({ freq: 660, end: 420, type: 'sine', dur: 0.25, vol: 0.09 * V }); break;
+      case 'combo': [660, 880, 1100].forEach((f, i) => this.tone({ freq: f, type: 'square', dur: 0.11, vol: 0.12 * V, lp: 2400, delay: i * 0.055 })); break;
+      case 'ult': this.noise({ type: 'bandpass', freq: 900, end: 2600, q: 1.2, dur: 0.9, vol: 0.2 * V }); [196, 262, 330, 392].forEach((f, i) => this.tone({ freq: f, type: 'sawtooth', dur: 0.5, vol: 0.1 * V, lp: 1600, delay: i * 0.09 })); break;
       case 'thunder': this.noise({ type: 'lowpass', freq: 380, end: 60, q: 0.8, dur: 1.6, vol: 0.32 * V, attack: 0.08 }); this.tone({ freq: 62, end: 30, type: 'sine', dur: 1.4, vol: 0.22 * V, attack: 0.1 }); break;
     }
   }
@@ -1294,6 +1320,7 @@ const ENEMY_SPECS = {
   destroyer: { key: 'destroyer', ar: 'مدمرة', icon: 'i-dd', hp: 195, speed: 142, turn: 2.15, armor: 0.04, radius: 26, length: 80, width: 22, gunDmg: 13, gunReload: 1.85, gunSpeed: 460, gunRange: 540, pellets: 1, gunSpread: 0.07, torpEvery: 9.0, torpCount: 2, torpDmg: 30, torpSpeed: 255, missileEvery: 0, missileDmg: 20, score: 150, coins: 55 },
   battleship: { key: 'battleship', ar: 'بارجة', icon: 'i-bb', hp: 760, speed: 92, turn: 1.12, armor: 0.22, radius: 35, length: 106, width: 34, gunDmg: 23, gunReload: 4.0, gunSpeed: 420, gunRange: 600, pellets: 3, gunSpread: 0.14, torpEvery: 0, score: 300, coins: 105 },
   submarine: { key: 'submarine', ar: 'غواصة', icon: 'i-ss', hp: 150, speed: 94, turn: 1.55, armor: 0, radius: 24, length: 84, width: 19, torpDmg: 30, torpEvery: 4.3, torpCount: 2, torpSpeed: 258, torpRange: 410, score: 200, coins: 70 },
+  kamikaze: { key: 'kamikaze', ar: 'قارب انتحاري', icon: 'i-boat', hp: 62, speed: 218, turn: 3.1, armor: 0, radius: 20, length: 52, width: 16, gunDmg: 0, gunReload: 99, gunSpeed: 0, gunRange: 0, pellets: 0, gunSpread: 0, torpDmg: 0, torpEvery: 0, torpCount: 0, torpSpeed: 0, torpRange: 0, missileEvery: 0, missileDmg: 0, boomDmg: 78, boomRadius: 118, score: 120, coins: 45 },
   boss: { key: 'boss', ar: 'المشير', icon: 'i-bb', boss: true, hp: 2900, speed: 96, turn: 0.98, armor: 0.30, radius: 46, length: 138, width: 44, gunDmg: 25, gunReload: 3.2, gunSpeed: 440, gunRange: 660, pellets: 5, gunSpread: 0.22, torpEvery: 0, missileEvery: 10.5, missileDmg: 22, score: 1500, coins: 420 }
 };
 
@@ -1315,32 +1342,40 @@ const THEMES = [
 
 const LEVELS = [
   {
-    id: 1, name: 'دوريات الفجر', theme: 0, enemies: { destroyer: 3, submarine: 2, battleship: 0 }, boss: false, reward: 120,
+    id: 1, name: 'دوريات الفجر', theme: 0, enemies: { destroyer: 3, submarine: 2, battleship: 0, kamikaze: 1 }, boss: false, reward: 120,
     story: 'أبلغت دوريات المراقبة عن توغّل سفن معادية قبالة السواحل الشرقية. أنت أول من يصل إلى خط النار — طهّر المياه قبل أن يتحول التوغل إلى اجتياح.',
     hint: 'اضغط على أي سفينة معادية لتثبيت الهدف وإطلاق النار. بدّل بين سفنك كلما دعت الحاجة!'
   },
   {
-    id: 2, name: 'مضيق الظلال', theme: 1, enemies: { destroyer: 3, submarine: 3, battleship: 1 }, boss: false, reward: 160,
+    id: 2, name: 'مضيق الظلال', theme: 1, enemies: { destroyer: 3, submarine: 3, battleship: 1, kamikaze: 2 }, boss: false, reward: 160,
     story: 'في المضيق الذي تغيب فيه الشمس مبكراً، تتربص غواصات العدو وبارجته الثقيلة. السونار هو عيناك الوحيدة تحت السطح.',
     hint: 'اضغط «سونار» لكشف الغواصات المخفية 5 ثوانٍ، ثم أطلق «الأعماق» لتستهدفها تلقائياً.'
   },
   {
-    id: 3, name: 'عاصفة الفولاذ', theme: 2, enemies: { destroyer: 4, submarine: 3, battleship: 2 }, boss: false, reward: 220,
+    id: 3, name: 'عاصفة الفولاذ', theme: 2, enemies: { destroyer: 4, submarine: 3, battleship: 2, kamikaze: 3 }, boss: false, reward: 220,
     story: 'عاصفة رعدية تجتاح المنطقة، والأسطول المعادي يندفع بكل ثقله. لا مجال للمناورة الخجولة — إما أن تصمد أو تغرق.',
     hint: 'صواريخ المدمرة ورشقات طوربيد الغواصة تذيب البارجات. راوغ بقذائف العدو الثقيلة ولا تبقَ ساكناً.'
   },
   {
-    id: 4, name: 'حصار الغواصات', theme: 3, enemies: { destroyer: 4, submarine: 4, battleship: 3 }, boss: false, reward: 280,
+    id: 4, name: 'حصار الغواصات', theme: 3, enemies: { destroyer: 4, submarine: 4, battleship: 3, kamikaze: 4 }, boss: false, reward: 280,
     story: 'في ظلمة الليل، أطبقت غواصات العدو على خطوط الإمداد. المدمرات المعادية باتت تطلق صواريخ موجّهة — كن أسرع من أن تُقفل عليك.',
     hint: 'احتفظ بقنابل الأعماق للغواصات المكشوفة، وفجّر صناديق الإمداد لاستعادة الذخيرة قبل أن تنفد.'
   },
   {
-    id: 5, name: 'معركة البحر الأخير', theme: 4, enemies: { destroyer: 3, submarine: 3, battleship: 2 }, boss: true, reward: 500,
+    id: 5, name: 'معركة البحر الأخير', theme: 4, enemies: { destroyer: 3, submarine: 3, battleship: 2, kamikaze: 2 }, boss: true, reward: 500,
     story: 'ظهر «المشير» — قلعة بحرية حصينة تتقدمها البوارج والمدمرات وتحرسها الغواصات. أسطولك هو آخر خط دفاع. انتصر، وستخلد أسماؤكم في سجل البحرية.',
     hint: 'ركّز نيرانك على «المشير» من بعيد، واستخدم السونار والأعماق لتفادي كمائن الغواصات. عند نصف صحته يستشيط غضباً!'
   }
 ];
 const TOTAL_LEVELS = LEVELS.length;
+
+/* ===== V2 systems: combo streaks, ultimate barrage, elite enemies ===== */
+const V2 = {
+  comboWindow: 8, comboMaxMult: 3.0,
+  ultMax: 100, ultPassive: 2.4, ultPerKill: 11, ultDmg: 150, ultRadius: 122,
+  eliteChance: [0, 0.05, 0.10, 0.14, 0.18, 0.20]
+};
+function comboMult() { const c = (typeof game !== 'undefined' && game.combo) ? game.combo.count : 0; return Math.min(V2.comboMaxMult, 1 + Math.max(0, c - 1) * 0.5); }
 
 function getUpgradeBonus(key) { const lv = (typeof game !== 'undefined' && game.upgrades) ? game.upgrades[key] || 0 : 0; return UPGRADES[key].per * lv; }
 function upgradeCost(key, lv) { const u = UPGRADES[key]; return lv < u.costs.length ? u.costs[lv] : null; }
@@ -1378,7 +1413,7 @@ const Ocean = {
   },
   update(dt, weather) {
     this.time += dt;
-    if (weather === 'rain') {
+    if (weather === 'rain' || weather === 'embers') {
       this.lightningTimer -= dt;
       if (this.lightning < 0.02) {
         if (this.lightningTimer <= 0) {
@@ -1461,7 +1496,7 @@ const Ocean = {
             if (sx > -20 && sx < w + 20 && sy > -20 && sy < h + 20) {
               const k = Math.sin(p2 / 0.14 * PI);
               const len = (5 + hsh * 7) * z;
-              c.globalAlpha = 0.34 * k;
+              c.globalAlpha = 0.26 * k;
               c.strokeStyle = th.foam; c.lineWidth = 1.3 * z; c.lineCap = 'round';
               c.beginPath();
               c.moveTo(sx - len, sy); c.quadraticCurveTo(sx - len * 0.2, sy - 4 * z, sx + len * 0.55, sy - z);
@@ -1482,7 +1517,7 @@ const Ocean = {
         if (sx < -12 || sx > w + 12 || sy < -12 || sy > h + 12) continue;
         const big = hsh < 0.07;
         const len = (2.2 + hsh * 5.2) * z * (0.65 + k * 0.55) * (big ? 1.5 : 1);
-        c.globalAlpha = k * (0.32 + hsh * 0.5);
+        c.globalAlpha = k * (0.20 + hsh * 0.34);
         c.fillStyle = th.glint;
         c.beginPath(); c.ellipse(sx, sy, len, Math.max(0.6, 0.85 * z + (big ? 0.5 : 0)), -0.35, 0, TAU); c.fill();
         if (big) {
@@ -1490,6 +1525,21 @@ const Ocean = {
           c.beginPath(); c.ellipse(sx + 1, sy - 1, len * 0.35, Math.max(0.6, 0.75 * z), 1.15, 0, TAU); c.fill();
         }
       }
+    }
+    c.restore();
+    // drifting cloud shadows (screen space, gentle parallax)
+    c.save();
+    for (let i = 0; i < 4; i++) {
+      const hh = hash2(i, 47);
+      const span = w * 1.5;
+      const cx = mod(hh * span + time * (9 + hh * 10) + cam.x * zoom * 0.12, span) - w * 0.25;
+      const cy = h * (0.12 + hh * 0.5) + Math.sin(time * 0.11 + hh * 9) * 26;
+      const rad = (170 + hh * 180) * (0.75 + zoom * 0.3);
+      c.save(); c.translate(cx, cy); c.scale(1, 0.55);
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, rad);
+      g.addColorStop(0, 'rgba(2,10,20,0.11)'); g.addColorStop(0.6, 'rgba(2,10,20,0.055)'); g.addColorStop(1, 'rgba(2,10,20,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, rad, 0, TAU); c.fill();
+      c.restore();
     }
     c.restore();
     c.globalAlpha = 1;
@@ -1570,6 +1620,7 @@ const Ocean = {
         c.fillStyle = e.sz > 2.4 ? '#ffd27a' : '#ff8b45';
         c.beginPath(); c.arc(xx, yy, e.sz, 0, TAU); c.fill();
       }
+      if (this.lightning > 0.01) { c.fillStyle = `rgba(200,190,255,${this.lightning * 0.14})`; c.fillRect(0, 0, w, h); }
       c.globalAlpha = 1;
     }
     c.restore();
@@ -1949,10 +2000,25 @@ function createEnemyShip(specType, x, y, angle, level, extra = {}) {
     aimAngle: angle, turrets: makeTurrets(type, isBoss), hitFlash: 0, bob: rand(0, TAU), wakeT: 0, smokeT: rand(0, 0.4),
     submerged: specType === 'submarine', revealedUntil: 0, targetId: null, aiTimer: rand(0, 0.4), strafeDir: pick([-1, 1]), orbitSpeed: rand(0.78, 1.12),
     scoreValue: base.score, coinValue: base.coins, bossPhase: 1, enraged: false, bossSummoned: false,
-    depthHitTimer: 0, evadeDir: pick([-1, 1]), lastHitByDepth: -99, spawnedAt: 0, sinkingSmokeT: 0
+    depthHitTimer: 0, evadeDir: pick([-1, 1]), lastHitByDepth: -99, spawnedAt: 0, sinkingSmokeT: 0,
+    fuseT: 0, armed: false, elite: false, noReward: false, dmgSmokeT: rand(0, 0.3)
   };
   if (extra.reinforcement) { ship.scoreValue = 90; ship.coinValue = 35; ship.reinforcement = true; }
   if (specType === 'submarine') { ship.maxSpeed *= 0.9; ship.revealedUntil = 0; }
+  return ship;
+}
+
+function applyElite(ship) {
+  if (!ship || ship.isBoss) return ship;
+  ship.elite = true;
+  ship.hp = Math.round(ship.hp * 1.8); ship.maxHp = ship.hp;
+  ship.gunDmg = Math.round((ship.gunDmg || 0) * 1.25);
+  ship.torpDmg = Math.round((ship.torpDmg || 0) * 1.25);
+  ship.missileDmg = Math.round((ship.missileDmg || 0) * 1.25);
+  ship.maxSpeed *= 1.07;
+  ship.scoreValue = Math.round((ship.scoreValue || 150) * 2);
+  ship.coinValue = Math.round((ship.coinValue || 50) * 2.5);
+  ship.name = 'نخبة ' + ship.name;
   return ship;
 }
 
@@ -2518,8 +2584,10 @@ function drawShip(c, ship, time, zoom) {
     c.translate(0, Math.sin(time * 1.45 + ship.bob) * 1.25);
     c.rotate(ship.angle + Math.sin(time * 1.05 + ship.bob * 1.7) * 0.012);
   }
-  c.scale(ship.length / (ship.type === 'battleship' ? 106 : ship.type === 'destroyer' ? 80 : ship.type === 'submarine' ? 84 : 128), ship.width / (ship.type === 'battleship' ? 34 : ship.type === 'destroyer' ? 22 : ship.type === 'submarine' ? 19 : 36));
-  if (ship.type === 'battleship') drawBattleship(c, ship, P, time);
+  const _canon = ship.specType === 'kamikaze' ? [52, 16] : ship.type === 'battleship' ? [106, 34] : ship.type === 'destroyer' ? [80, 22] : ship.type === 'submarine' ? [84, 19] : [128, 36];
+  c.scale(ship.length / _canon[0], ship.width / _canon[1]);
+  if (ship.specType === 'kamikaze') drawKamikaze(c, ship, P, time);
+  else if (ship.type === 'battleship') drawBattleship(c, ship, P, time);
   else if (ship.type === 'destroyer') drawDestroyer(c, ship, P, time);
   else if (ship.type === 'submarine') drawSubmarine(c, ship, P, time);
   else if (ship.type === 'carrier') drawCarrier(c, ship, P, time);
@@ -2531,6 +2599,16 @@ function drawShip(c, ship, time, zoom) {
     c.globalCompositeOperation = 'source-over';
   }
   c.restore();
+  // elite golden halo (world space)
+  if (ship.elite && ship.alive && !sinking) {
+    c.save(); c.translate(ship.x, ship.y); c.rotate(ship.angle);
+    const pulse = 0.55 + 0.3 * Math.sin(time * 4 + ship.bob);
+    c.strokeStyle = `rgba(255,209,102,${pulse})`; c.lineWidth = 2.2 / Math.max(0.7, zoom);
+    c.beginPath(); c.ellipse(0, 0, ship.length * 0.56, ship.width * 0.72, 0, 0, TAU); c.stroke();
+    c.fillStyle = `rgba(255,209,102,${pulse})`;
+    c.beginPath(); c.arc(ship.length * 0.3, -ship.width * 0.4, 2.4 / Math.max(0.7, zoom), 0, TAU); c.fill();
+    c.restore();
+  }
 }
 
 /* ---------- WAKES, RINGS, BARS, TARGET MARKERS ---------- */
@@ -2705,6 +2783,43 @@ function drawBar(c, x, y, w, h, ratio, col, strong, time, zoom, label, labelCol)
     c.strokeText(label, x, by - 6); c.fillStyle = labelCol; c.fillText(label, x, by - 6);
   }
   c.restore();
+}
+
+/* ---------- KAMIKAZE SPEEDBOAT ---------- */
+function drawKamikaze(c, ship, P, time) {
+  // local space: ~52 long, 16 wide, bow +x
+  c.beginPath();
+  c.moveTo(26, 0);
+  c.quadraticCurveTo(14, -8, -14, -8);
+  c.quadraticCurveTo(-24, -7, -25, -2);
+  c.lineTo(-25, 2);
+  c.quadraticCurveTo(-24, 7, -14, 8);
+  c.quadraticCurveTo(14, 8, 26, 0);
+  c.closePath();
+  c.fillStyle = '#8c3a26'; c.fill();
+  c.strokeStyle = 'rgba(20,8,4,.55)'; c.lineWidth = 1.1; c.stroke();
+  // deck + stripe
+  c.beginPath();
+  c.moveTo(20, 0); c.quadraticCurveTo(10, -4.6, -12, -4.6); c.lineTo(-12, 4.6); c.quadraticCurveTo(10, 4.6, 20, 0); c.closePath();
+  c.fillStyle = '#b85a3a'; c.fill();
+  c.fillStyle = '#ffd166'; c.fillRect(-14, -5.4, 22, 1.7); c.fillRect(-14, 3.7, 22, 1.7);
+  // cockpit
+  c.fillStyle = '#2b1a12'; c.beginPath(); c.ellipse(-2, 0, 5, 3, 0, 0, TAU); c.fill();
+  c.fillStyle = 'rgba(160,220,255,.75)'; c.beginPath(); c.ellipse(-1, 0, 2.6, 1.5, 0, 0, TAU); c.fill();
+  // explosive barrels at stern
+  for (const by of [-3.6, 3.6]) {
+    c.beginPath(); c.arc(-19, by, 3.4, 0, TAU); c.fillStyle = '#ff8b3d'; c.fill();
+    c.strokeStyle = '#5a2408'; c.lineWidth = 1; c.stroke();
+    c.beginPath(); c.arc(-19, by, 1.4, 0, TAU); c.fillStyle = '#ffd9a0'; c.fill();
+  }
+  // blinking beacon (fast when armed)
+  const armed = ship.armed || ship.fuseT > 0;
+  const blink = Math.sin(time * (armed ? 26 : 7) + ship.bob) > 0.1;
+  if (blink) {
+    c.fillStyle = armed ? '#ff4747' : '#ffb03a';
+    c.beginPath(); c.arc(16, 0, armed ? 2.6 : 1.8, 0, TAU); c.fill();
+    if (armed) { c.globalAlpha = 0.35; c.beginPath(); c.arc(16, 0, 5.4, 0, TAU); c.fill(); c.globalAlpha = 1; }
+  }
 }
 
 ;
@@ -2973,7 +3088,8 @@ const game = {
   fireHeld: false, firePointerId: null, aimWorld: null, aimAngle: 0, riot: 0,
   supplyTimer: 5, crateSeq: 1, lastPlayerHitAt: -99, lowHpWarned: false,
   summary: null, tutorialSeen: false, menuT: 0, demoAnchor: { x: 1600, y: 1480, angle: -PI / 2 },
-  sonarButtonPulse: 0, hitStop: 0, cinematics: 0
+  sonarButtonPulse: 0, hitStop: 0, cinematics: 0,
+  combo: { count: 0, timer: 0, best: 0 }, ult: { charge: 25 }, ultStrikes: [], firstKamikazeWarned: false, cratesCollected: 0
 };
 
 function getShipById(id) { for (const s of game.ships) if (s.id === id) return s; return null; }
@@ -3010,6 +3126,7 @@ function clearBattleArrays() {
   game.enemiesTotal = 0; game.enemiesKilled = 0; game.shipsLost = 0; game.enemiesSpawnedExtra = 0;
   game.sonar = { active: false, until: 0, cooldownUntil: 0, nextPing: 0 };
   game.supplyTimer = 7; game.lastPlayerHitAt = -99; game.lowHpWarned = false; game.levelTime = 0; game.levelScore = 0; game.levelCoins = 0;
+  game.combo = { count: 0, timer: 0, best: 0 }; game.ult = { charge: 25 }; game.ultStrikes = []; game.firstKamikazeWarned = false; game.cratesCollected = 0; game.endTimer = null;
 }
 
 function prepareLevel(level) {
@@ -3036,7 +3153,7 @@ function prepareLevel(level) {
     game.ships.push(boss); game.bossId = boss.id; occupied.push({ x: bx, y: by, r: 170 });
   }
   const order = [];
-  for (const k of ['battleship', 'destroyer', 'submarine']) for (let i = 0; i < (def.enemies[k] || 0); i++) order.push(k);
+  for (const k of ['battleship', 'destroyer', 'submarine', 'kamikaze']) for (let i = 0; i < (def.enemies[k] || 0); i++) order.push(k);
   // interleave a bit for varied spawn ring
   order.sort((a, b) => (rng() - 0.5));
   for (const type of order) {
@@ -3044,6 +3161,7 @@ function prepareLevel(level) {
     const ang = Math.atan2(PLAYER_SPAWN.y - pos.y, PLAYER_SPAWN.x - pos.x) + rand(-0.25, 0.25);
     const e = createEnemyShip(type, pos.x, pos.y, ang, level);
     if (type === 'submarine') e.revealedUntil = 0;
+    if (type !== 'kamikaze' && chance(V2.eliteChance[level] || 0)) applyElite(e);
     game.ships.push(e); occupied.push({ x: pos.x, y: pos.y, r: 120 });
   }
   game.enemiesTotal = game.ships.filter(s => s.team === 'enemy').length;
@@ -3456,6 +3574,61 @@ function useSonar() {
   showToast('السونار النشط', found > 0 ? `تم كشف ${found} غواصة معادية — استهدفها بقنابل الأعماق!` : 'لا توجد غواصات معادية في المنطقة حالياً.', 'sonar');
   if (found > 0) Sound.play('alarm', 0.6);
 }
+function useUlt() {
+  if (game.state !== 'playing') return;
+  const ship = getActiveShip(); if (!ship) return;
+  if (game.ult.charge < V2.ultMax) {
+    Sound.play('empty');
+    addFloatText(ship.x, ship.y - 56, `القصف الشامل: ${Math.floor(game.ult.charge)}%`, { color: '#ffb38a', size: 13.5, life: 0.9 });
+    return;
+  }
+  game.ult.charge = 0;
+  const dm = ship.dmgMul || 1;
+  const targets = [];
+  const locked = getLockedTarget();
+  if (locked) targets.push(locked);
+  const near = getAliveEnemies().filter(e => e !== locked && !isHiddenSub(e))
+    .sort((a, b) => dst(ship.x, ship.y, a.x, a.y) - dst(ship.x, ship.y, b.x, b.y));
+  const maxN = Math.min(3 + getAliveEnemies().length, 9);
+  for (const e of near) { if (targets.length >= maxN) break; targets.push(e); }
+  if (!targets.length) {
+    const a = ship.aimAngle || ship.angle;
+    targets.push({ x: ship.x + Math.cos(a) * 320, y: ship.y + Math.sin(a) * 320 });
+  }
+  targets.forEach((t, i) => {
+    const tx = t.x + rand(-18, 18), ty = t.y + rand(-18, 18);
+    const delay = 0.55 + i * 0.15;
+    game.ultStrikes.push({ x: tx, y: ty, t: delay, dmg: V2.ultDmg * dm, r: V2.ultRadius });
+    addEffect({ type: 'ring', x: tx, y: ty, r0: 8, r1: V2.ultRadius, life: delay, color: '#ff9a5a', width: 3, alpha: 0.9 });
+    addEffect({ type: 'ring', x: tx, y: ty, r0: 4, r1: 40, life: delay, color: '#fff0c0', width: 2, alpha: 0.8 });
+  });
+  Sound.play('ult'); Sound.play('missile', 0.7);
+  addShake(7);
+  showToast('القصف الشامل!', 'وابل صاروخي مركز على أهدافك — راقب الدوائر الحمراء!', 'kill');
+}
+function updateUltStrikes(dt) {
+  if (!game.ultStrikes.length) return;
+  const src = getActiveShip();
+  for (let i = game.ultStrikes.length - 1; i >= 0; i--) {
+    const st = game.ultStrikes[i];
+    st.t -= dt;
+    if (st.t < 0.45 && chance(dt * 26)) {
+      addParticle({ kind: 'spark', air: true, x: st.x + rand(-14, 14), y: st.y - rand(150, 280), vx: rand(-8, 8), vy: rand(320, 480), life: rand(0.3, 0.5), size: rand(2, 3.4), drag: 0.2, color: '#ffd9a0', alpha: 0.95 });
+    }
+    if (st.t > 0) continue;
+    game.ultStrikes.splice(i, 1);
+    spawnExplosion(st.x, st.y, 1.6);
+    spawnWaterSplash(st.x, st.y, 1.4);
+    addEffect({ type: 'ring', x: st.x, y: st.y, r0: 16, r1: 190, life: 0.8, color: '#ffc98a', width: 4, alpha: 0.85, double: true });
+    Sound.play('explosion', 0.9);
+    addShake(5);
+    for (const e of game.ships.slice()) {
+      if (!e.alive || e.team !== 'enemy') continue;
+      const d = dst(st.x, st.y, e.x, e.y);
+      if (d < st.r + e.radius) damageShip(e, st.dmg * (1 - 0.45 * clamp(d / (st.r + e.radius), 0, 1)), src, { kind: 'bomb' });
+    }
+  }
+}
 function updateSonar(dt) {
   const s = game.sonar;
   if (s.active) {
@@ -3543,6 +3716,7 @@ function killShip(ship, source, opts = {}) {
   const size = ship.isBoss ? 2.6 : isBig ? 1.55 : ship.type === 'submarine' ? 1.15 : 1.25;
   spawnExplosion(ship.x, ship.y, size);
   Sound.play('explosionBig', 0.9);
+  game.hitStop = Math.max(game.hitStop || 0, ship.isBoss ? 0.16 : ship.type === 'battleship' ? 0.08 : ship.team === 'player' ? 0.1 : 0.03);
   for (let i = 1; i <= 3; i++) {
     const a = rand(0, TAU), d = rand(8, ship.radius * 0.9);
     setTimeoutSafe(() => { if (game.state === 'playing' || game.state === 'victory') spawnExplosion(ship.x + Math.cos(a) * d, ship.y + Math.sin(a) * d, size * 0.62, { water: false }); }, i * 130);
@@ -3552,10 +3726,40 @@ function killShip(ship, source, opts = {}) {
   if (ship.isBoss) addEffect({ type: 'ring', x: ship.x, y: ship.y, r0: 20, r1: 300, life: 1.3, color: '#ffe0b0', width: 4, alpha: 0.8, double: true });
 
   if (ship.team === 'enemy') {
-    const sc = ship.scoreValue || 150, co = ship.coinValue || 50;
+    // kamikaze boat: lethal blast damages nearby player ships regardless of how it died
+    if (ship.specType === 'kamikaze') {
+      spawnExplosion(ship.x, ship.y, 1.5);
+      addEffect({ type: 'ring', x: ship.x, y: ship.y, r0: 12, r1: 130, life: 0.7, color: '#ffb37a', width: 4, alpha: 0.85, double: true });
+      for (const p of game.ships) {
+        if (!p.alive || p.team !== 'player') continue;
+        const d = dst(ship.x, ship.y, p.x, p.y);
+        if (d < 118) damageShip(p, 12 + 66 * (1 - d / 118), ship, { kind: 'boom' });
+      }
+    }
+    const sc0 = ship.scoreValue || 150, co0 = ship.coinValue || 50;
+    let sc = ship.noReward ? 0 : sc0, co = ship.noReward ? 0 : co0;
+    if (!ship.noReward) {
+      const cb = game.combo;
+      cb.count = cb.timer > 0 ? cb.count + 1 : 1;
+      cb.timer = V2.comboWindow;
+      if (cb.count > cb.best) {
+        cb.best = cb.count;
+        const prevBest = readStore('nw_bestcombo', 0) || 0;
+        if (cb.best > prevBest) writeStore('nw_bestcombo', cb.best);
+      }
+      const mult = comboMult();
+      sc = Math.round(sc0 * mult); co = Math.round(co0 * mult);
+      game.ult.charge = Math.min(V2.ultMax, game.ult.charge + V2.ultPerKill);
+      if (cb.count === 3 || cb.count === 5 || cb.count === 8 || cb.count === 12) {
+        Sound.play('combo');
+        showToast(cb.count >= 8 ? 'أسطورة البحر!' : `سلسلة قتل ×${cb.count}!`, `مضاعف النقاط الآن ×${mult.toFixed(1).replace('.0', '')} — واصل الضغط!`, 'kill');
+      }
+      if (ship.elite) showToast('إسقاط مقاتل نخبة!', `غنيمة مضاعفة: +${sc} نقطة و +${co} عملة`, 'kill');
+    }
     game.score += sc; game.levelScore += sc; game.coins += co; game.levelCoins += co;
-    game.enemiesKilled++;
-    addFloatText(ship.x, ship.y - ship.radius - 24, `+${sc}`, { color: '#ffe08a', size: 19, life: 1.25, vy: -36 });
+    if (!ship.noReward) game.enemiesKilled++;
+    const multNow = ship.noReward ? 1 : comboMult();
+    addFloatText(ship.x, ship.y - ship.radius - 24, `+${sc}` + (multNow > 1 ? `  ×${multNow.toFixed(1).replace('.0', '')}` : ''), { color: '#ffe08a', size: 19, life: 1.25, vy: -36 });
     addFloatText(ship.x, ship.y - ship.radius - 2, `+${co} عملة`, { color: '#ffd166', size: 12.5, life: 1.25, vy: -24 });
     Sound.play('coin', 0.8);
     if (game.lockId === ship.id) { game.lockId = null; }
@@ -3845,6 +4049,10 @@ function updatePickups(dt) {
     c.t += dt; c.life -= dt;
     if (c.life <= 0) { game.pickups.splice(i, 1); continue; }
     if (chance(dt * 2.2)) addParticle({ kind: 'spark', air: true, x: c.x + rand(-16, 16), y: c.y + rand(-10, 10), vx: rand(-8, 8), vy: rand(-26, -10), life: rand(0.4, 0.8), size: 1.6, drag: 1.2, color: '#ffe08a', alpha: 0.85 });
+    // magnet pull toward nearest player ship
+    let magnet = null, md = 135;
+    for (const s of getAlivePlayerShips()) { const d = dst(s.x, s.y, c.x, c.y); if (d < md) { md = d; magnet = s; } }
+    if (magnet && md > magnet.radius + 26) { const pull = 330 * dt; c.x += (magnet.x - c.x) / (md || 1) * pull; c.y += (magnet.y - c.y) / (md || 1) * pull; }
     if (active && dst(active.x, active.y, c.x, c.y) < active.radius + 34) collectPickup(c, active, i);
     else {
       // also allow any player ship to grab it
@@ -4338,7 +4546,21 @@ function updateEnemies(dt) {
       continue;
     }
 
-    if (ship.type === 'destroyer') {
+    if (ship.specType === 'kamikaze') {
+      steerEnemy(ship, target, dt, { mode: 'chase', speedF: 1 });
+      emitShipWake(ship, dt);
+      if (!game.firstKamikazeWarned && distToT < 850) {
+        game.firstKamikazeWarned = true;
+        showToast('قارب انتحاري يقترب!', 'يفجّر نفسه عند الاقتراب — أغرقه من بعيد أو راوغه حتى ينفجر فراغاً!', 'danger');
+        Sound.play('alarm');
+      }
+      if (!ship.armed && distToT < 125) { ship.armed = true; ship.fuseT = 0.45; Sound.play('alarm', 0.85); }
+      if (ship.armed && ship.alive) {
+        ship.fuseT -= dt;
+        if (chance(dt * 18)) addParticle({ kind: 'spark', air: true, x: ship.x + rand(-8, 8), y: ship.y + rand(-6, 6), vx: rand(-20, 20), vy: rand(-30, -6), life: rand(0.2, 0.45), size: rand(1.4, 2.6), drag: 1.4, color: '#ffb03a', alpha: 0.95 });
+        if (ship.fuseT <= 0) { ship.noReward = true; killShip(ship, null, { kind: 'boom' }); }
+      }
+    } else if (ship.type === 'destroyer') {
       if (ship.aiTimer <= 0) changeStrafe(ship);
       const orbitR = 300;
       steerEnemy(ship, target, dt, { mode: 'orbit', radius: orbitR, speedF: distToT > 420 ? 1.0 : 0.92 });
@@ -4444,7 +4666,7 @@ function finishLevelVictory() {
   stars = clamp(stars, 1, 3);
   const clearBonus = LEVELS[level - 1].reward + (alive === 4 ? 40 : 0);
   game.coins += clearBonus; game.levelCoins += clearBonus;
-  const perfBonus = Math.round(alive * 50 + Math.max(0, 150 - game.levelTime) * 1.5);
+  const perfBonus = Math.round(alive * 50 + Math.max(0, 150 - game.levelTime) * 1.5 + (game.combo.best || 0) * 8);
   game.score += perfBonus; game.levelScore += perfBonus;
   const last = level >= TOTAL_LEVELS;
   const best = readStore('nw_best', null);
@@ -4452,7 +4674,7 @@ function finishLevelVictory() {
   if (isRecord) writeStore('nw_best', { score: Math.round(game.score), level, date: Date.now() });
   game.summary = {
     level, last, stars, clearBonus, perfBonus, score: Math.round(game.score), levelScore: Math.round(game.levelScore), coins: game.coins,
-    levelCoins: game.levelCoins, kills: game.enemiesKilled, shipsAlive: alive, shipsLost: game.shipsLost, time: game.levelTime, isRecord
+    levelCoins: game.levelCoins, kills: game.enemiesKilled, shipsAlive: alive, shipsLost: game.shipsLost, time: game.levelTime, isRecord, bestCombo: game.combo.best || 0
   };
   game.state = 'victory';
   game.fireHeld = false;
@@ -4472,6 +4694,7 @@ function updatePlaying(dt) {
   for (let s = 0; s < steps; s++) {
     game.time += h; game.levelTime += h;
     updateSonar(h);
+    updateV2Systems(h);
     updateSupplySpawns(h);
     updatePlayerFleet(h);
     updateSupportFire(h);
@@ -4499,6 +4722,27 @@ function updatePlaying(dt) {
     }
   }
   if (typeof updateHudFrame === 'function') updateHudFrame(dt);
+}
+
+/* ---------- V2: combo decay, ult passive charge, damage smoke/fire ---------- */
+function updateV2Systems(dt) {
+  const cb = game.combo;
+  if (cb.timer > 0) { cb.timer -= dt; if (cb.timer <= 0) cb.count = 0; }
+  game.ult.charge = Math.min(V2.ultMax, game.ult.charge + V2.ultPassive * dt);
+  updateUltStrikes(dt);
+  for (const s of game.ships) {
+    if (!s.alive || s.maxHp <= 0) continue;
+    if (s.team === 'enemy' && isHiddenSub(s)) continue;
+    const ratio = s.hp / s.maxHp;
+    if (ratio >= 0.45) continue;
+    s.dmgSmokeT = (s.dmgSmokeT || 0) - dt;
+    if (s.dmgSmokeT <= 0) {
+      s.dmgSmokeT = ratio < 0.22 ? rand(0.05, 0.12) : rand(0.12, 0.26);
+      const sx = s.x + rand(-s.radius * 0.4, s.radius * 0.4), sy = s.y + rand(-s.radius * 0.3, s.radius * 0.3);
+      addParticle({ kind: 'smoke', air: true, x: sx, y: sy, vx: rand(-6, 10), vy: rand(-30, -12), life: rand(0.8, 1.5), size: rand(4, 8), growth: 7, drag: 1.1, color: '#3a4249', alpha: 0.4 });
+      if (ratio < 0.25 && chance(0.65)) addParticle({ kind: 'fire', air: true, x: sx, y: sy, vx: rand(-8, 8), vy: rand(-26, -8), life: rand(0.25, 0.5), size: rand(3.5, 7), drag: 1.4, color: '#ff8a35', alpha: 0.85 });
+    }
+  }
 }
 
 ;
@@ -4567,7 +4811,7 @@ function showIntroOverlay() {
   $('briefHint').textContent = def.hint;
   $('briefReward').textContent = fmt(def.reward);
   let chips = '';
-  for (const type of ['destroyer', 'submarine', 'battleship']) {
+  for (const type of ['destroyer', 'submarine', 'battleship', 'kamikaze']) {
     const n = def.enemies[type] || 0; if (!n) continue;
     chips += `<span class="enemy-chip">${iconSvg(ENEMY_SPECS[type].icon)} ${enemyDisplayName(type)} <b>×${n}</b></span>`;
   }
@@ -4612,7 +4856,7 @@ function beginCombat(fromRetry) {
   // tutorial on first battle
   const tut = $('tutorial');
   if (tut) {
-    if (!game.tutorialSeen && game.level === 1) { tut.classList.remove('hidden'); lastTutorialTimer = 16; }
+    if (!game.tutorialSeen && game.level === 1) { tut.classList.remove('hidden'); lastTutorialTimer = 16; guardUi(450); }
     else tut.classList.add('hidden');
   }
   // spawn arrival ripple
@@ -4732,7 +4976,7 @@ function showShop(mode) {
   if (def) {
     $('shopNextName').textContent = isRetry ? `المستوى ${def.id} — ${def.name}` : def.name;
     const parts = [];
-    for (const type of ['destroyer', 'submarine', 'battleship']) { const n = def.enemies[type] || 0; if (n) parts.push(`${enemyDisplayName(type)} ×${n}`); }
+    for (const type of ['destroyer', 'submarine', 'battleship', 'kamikaze']) { const n = def.enemies[type] || 0; if (n) parts.push(`${enemyDisplayName(type)} ×${n}`); }
     if (def.boss) parts.push('المشير');
     $('shopNextEnemies').textContent = `المستوى ${def.id} · ${parts.join(' · ')}`;
   }
@@ -4928,6 +5172,32 @@ function updateHudFrame(dt) {
       sb.style.setProperty('--cd', isActive ? '0deg' : `${Math.round(clamp(sonarCd / 5.5, 0, 1) * 360)}deg`);
     }
     setTxt('sonarTimer', isActive ? remain.toFixed(1) : '');
+    // combo pill
+    const comboEl = $('hudCombo'), cb = game.combo;
+    if (comboEl) {
+      const showCombo = cb.timer > 0 && cb.count >= 2;
+      comboEl.classList.toggle('hidden', !showCombo);
+      if (showCombo) {
+        setTxt('comboTxt', `${cb.count} ×${comboMult().toFixed(1).replace('.0', '')}`);
+        const cf = $('comboFill'); if (cf) cf.style.width = `${clamp(cb.timer / V2.comboWindow, 0, 1) * 100}%`;
+        comboEl.classList.toggle('hot', cb.count >= 5);
+      }
+    }
+    // ultimate button
+    const ub = $('btnUlt');
+    if (ub) {
+      const ch = Math.floor(game.ult.charge);
+      setTxt('cntUlt', ch >= 100 ? 'جاهز' : `${ch}%`);
+      setClass(ub, 'ready', ch >= 100);
+      setClass(ub, 'cooling', ch < 100);
+      ub.style.setProperty('--cd', `${Math.round((1 - ch / 100) * 360)}deg`);
+    }
+    // low-hp vignette
+    const lhEl = $('lowHp');
+    if (lhEl && active) {
+      const rr = active.hp / active.maxHp;
+      lhEl.style.opacity = rr < 0.3 ? ((0.3 - rr) / 0.3 * (0.55 + 0.3 * Math.sin(now * 6))).toFixed(2) : '0';
+    }
     // sonar banner
     const banner = $('sonarBanner');
     if (banner) {
@@ -5218,6 +5488,7 @@ function bindKeyboard() {
       // S conflicts with WASD down; only trigger sonar when Shift held or when using arrows
       if (input.keys['ArrowUp'] || input.keys['ArrowLeft'] || input.keys['ArrowRight'] || input.keys['ArrowDown'] || e.shiftKey) { Sound.unlock(); useSonar(); }
     } else if (c === 'KeyE' || (c === 'KeyS' && e.shiftKey)) { Sound.unlock(); useSonar(); }
+    else if (c === 'KeyX') { Sound.unlock(); useUlt(); }
     else if (c === 'KeyQ' || c === 'Tab') { if (c === 'Tab') e.preventDefault(); Sound.unlock(); switchShip(); }
   });
   window.addEventListener('keyup', e => {
@@ -5278,6 +5549,7 @@ function bindUI() {
   bindPress($('btnMissile'), () => useMissile());
   bindPress($('btnDepth'), () => useDepth());
   bindPress($('btnSonar'), () => useSonar());
+  bindPress($('btnUlt'), () => useUlt());
   bindPress($('btnSwitch'), () => switchShip());
   // shop delegation
   const shop = $('shopCards');
@@ -5308,7 +5580,7 @@ function onResizeGame() {
 
 ;
 /* ================= RENDER ORCHESTRATION & MAIN LOOP ================= */
-let _vignette = null, _vignetteKey = '';
+let _vignette = null, _vignetteKey = '', _scanPat = null;
 function getVignette(w, h) {
   const key = `${w}x${h}`;
   if (_vignette && _vignetteKey === key) return _vignette;
@@ -5393,10 +5665,9 @@ function renderScene() {
   }
   // vignette
   c.fillStyle = getVignette(w, h); c.fillRect(0, 0, w, h);
-  // subtle scanline for military CIC feel (very light)
-  c.globalAlpha = 0.045; c.fillStyle = '#9fdcff';
-  for (let y = 0; y < h; y += 4) c.fillRect(0, y, w, 1);
-  c.globalAlpha = 1;
+  // subtle scanline for military CIC feel (very light) — cached pattern so it costs one fill
+  if (!_scanPat) { const pc = document.createElement('canvas'); pc.width = pc.height = 4; const pg = pc.getContext('2d'); pg.fillStyle = 'rgba(159,220,255,.55)'; pg.fillRect(0, 2, 4, 1); _scanPat = c.createPattern(pc, 'repeat'); }
+  if (_scanPat) { c.globalAlpha = 0.05; c.fillStyle = _scanPat; c.fillRect(0, 0, w, h); c.globalAlpha = 1; }
 }
 
 let _lastFrame = performance.now();
@@ -5407,6 +5678,7 @@ function frame(now) {
   if (!(dt > 0)) dt = 0.016;
   dt = Math.min(dt, 0.05);
   if (game.state === 'playing') {
+    if (game.hitStop > 0) { game.hitStop -= dt; dt *= 0.22; }
     updatePlaying(dt);
   } else if (game.state === 'menu') {
     updateMenuDemo(dt);
